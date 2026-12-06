@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부가세 계산기 · 공급가액·합계 역산, 일반·간이과세자 부가가치세 납부세액 (2027 기준)</title>
+<meta name="description" content="부가세 10% 포함·별도 금액을 바로 계산하고, 일반과세자·간이과세자 부가가치세 예상 납부세액(업종별 부가가치율, 매입 0.5%, 카드 매출 1.3% 공제)까지 무료로 계산하세요. 2027년 1월 25일 확정신고 대비.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/vat-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="부가세 계산기 — 공급가액 역산·일반/간이과세자 납부세액">
+<meta property="og:description" content="합계에서 공급가액 역산, 일반·간이과세자 부가세 예상 납부액을 법 조문 기준으로 계산합니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/vat-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  .card h2 { margin-top:0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  label.inline { display:flex; gap:8px; align-items:center; font-weight:400; }
+  label.inline input { width:auto; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  .warn { color:var(--warn); font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>부가세 계산기</h1>
+<p class="sub">부가세 10%를 더하거나 빼는 금액 계산, 그리고 일반과세자·간이과세자의 부가가치세 예상 납부세액을 법 조문 기준으로 계산합니다. 2026년 하반기(2기)·간이과세자 2026년분 확정신고 기한은 <b>2027년 1월 25일</b>입니다.</p>
+
+<section class="card" aria-label="부가세 포함·별도 금액 계산">
+  <h2>1. 부가세 포함·별도 금액</h2>
+  <label for="amt">금액 (원)</label><input id="amt" type="number" inputmode="numeric" min="0" step="1000" value="55000">
+  <label for="mode">이 금액은</label>
+  <select id="mode"><option value="total">부가세 포함 합계 (공급가액 역산)</option><option value="supply">공급가액 (부가세 별도)</option></select>
+  <table id="r1"></table>
+</section>
+
+<section class="card" aria-label="일반과세자 납부세액">
+  <h2>2. 일반과세자 예상 납부세액 (한 과세기간)</h2>
+  <label for="gs">매출 공급가액 합계 (부가세 제외)</label><input id="gs" type="number" inputmode="numeric" min="0" step="100000" value="30000000">
+  <label for="gb">매입 공급가액 합계 (세금계산서·카드 등 공제 가능분)</label><input id="gb" type="number" inputmode="numeric" min="0" step="100000" value="12000000">
+  <label for="gc">카드·현금영수증 매출 발급금액 (부가세 포함)</label><input id="gc" type="number" inputmode="numeric" min="0" step="100000" value="16500000">
+  <label class="inline"><input id="ge" type="checkbox" checked> 개인사업자이고 직전 연도 공급가액 10억원 이하 (카드 매출세액공제 대상)</label>
+  <table id="r2"></table>
+</section>
+
+<section class="card" aria-label="간이과세자 납부세액">
+  <h2>3. 간이과세자 예상 납부세액 (1년)</h2>
+  <label for="ss">1년 매출 합계 (공급대가, 부가세 포함)</label><input id="ss" type="number" inputmode="numeric" min="0" step="100000" value="60000000">
+  <label for="sr">업종</label><select id="sr"></select>
+  <label for="sb">세금계산서·카드로 받은 매입 합계 (부가세 포함)</label><input id="sb" type="number" inputmode="numeric" min="0" step="100000" value="11000000">
+  <label for="sc">카드·현금영수증 매출 발급금액</label><input id="sc" type="number" inputmode="numeric" min="0" step="100000" value="30000000">
+  <table id="r3"></table>
+  <p class="warn" id="w3"></p>
+</section>
+
+<a class="next" href="/salary-calc/">사업소득 말고 월급이라면 → 연봉 실수령액 계산기 (2027 요율)</a>
+
+<article>
+<h2>부가세 계산의 기본</h2>
+<p>부가가치세 세율은 <b>10%</b>입니다(부가가치세법 제30조). 물건값(공급가액)에 10%를 더한 금액이 손님이 내는 합계이고, 합계에서 부가세를 빼려면 <b>합계 × 10/11</b>이 공급가액, 나머지가 부가세입니다. 합계 55,000원이면 공급가액 50,000원, 부가세 5,000원입니다. 11의 배수가 아닌 금액은 원 단위가 딱 떨어지지 않아, 이 계산기는 공급가액을 반올림하고 부가세를 합계에서 뺀 값으로 맞춥니다. 합계 10,000원이면 공급가액 9,091원, 부가세 909원입니다. 공급가액에서 부가세를 구할 때는 원 미만을 버립니다(세금계산서 작성에서 흔히 쓰는 방식, 거래처와 다르면 약정에 따릅니다).</p>
+
+<h2>일반과세자: 매출세액 − 매입세액</h2>
+<p>일반과세자는 손님에게 받은 부가세(매출세액)에서 사업용으로 산 물건에 붙어 있던 부가세(매입세액)를 뺀 만큼 냅니다. 매입이 더 많으면 환급받습니다. 여기에 카드·현금영수증 매출이 있는 개인사업자(직전 연도 공급가액 10억원 이하, 소매·음식점 등 소비자 대상 업종)는 <b>발급금액의 1.3%</b>를 연 1,000만원 한도에서 더 뺍니다(법 제46조). 이 공제는 낼 세금을 0원까지만 줄이고, 환급을 만들지는 않습니다. 법인사업자는 대상이 아닙니다.</p>
+<p>이 우대 공제율(1.3%·연 1,000만원)은 원래 2026년 12월 31일까지였는데, 2026년 12월 2일 국회 본회의에서 2027년 말까지 연장하는 세법개정안이 의결됐습니다. 공포된 법령을 확인하는 대로 이 안내를 갱신합니다.</p>
+
+<h2>간이과세자: 매출 × 업종별 부가가치율 × 10%</h2>
+<p>직전 연도 매출(공급대가)이 <b>1억 400만원 미만</b>인 개인사업자는 간이과세자가 될 수 있습니다(시행령 제109조, 부동산임대업·과세유흥장소는 4,800만원). 간이과세자는 매출 합계에 업종별 부가가치율과 10%를 곱한 금액을 내고, 세금계산서·카드로 받은 매입금액의 <b>0.5%</b>와 카드 매출 공제를 뺍니다. 공제가 납부세액보다 커도 환급은 없습니다(법 제63조). 1년 매출이 <b>4,800만원 미만</b>이면 납부의무가 면제되지만 신고는 해야 합니다(법 제69조).</p>
+<table>
+  <tr><th>업종 (시행령 제111조②)</th><th>부가가치율</th></tr>
+  <tr><td>소매업, 재생용 재료수집 및 판매업, 음식점업</td><td>15%</td></tr>
+  <tr><td>제조업, 농업·임업·어업, 소화물 전문 운송업</td><td>20%</td></tr>
+  <tr><td>숙박업</td><td>25%</td></tr>
+  <tr><td>건설업, 운수 및 창고업, 정보통신업</td><td>30%</td></tr>
+  <tr><td>금융·보험 관련, 전문·과학·기술서비스, 사업시설관리·사업지원·임대서비스, 부동산 관련 서비스, 부동산임대업</td><td>40%</td></tr>
+  <tr><td>그 밖의 서비스업</td><td>30%</td></tr>
+</table>
+
+<h2>계산 예시</h2>
+<ul>
+  <li><b>견적 50만원 + 부가세 별도</b>: 부가세 50,000원, 합계 550,000원.</li>
+  <li><b>카드 결제 합계 55,000원</b>: 공급가액 50,000원, 부가세 5,000원.</li>
+  <li><b>일반과세 카페, 반년 매출 3,000만원·매입 1,200만원·카드 매출 1,650만원</b>: 매출세액 300만원 − 매입세액 120만원 = 180만원, 카드 공제 214,500원을 빼면 예상 납부세액 1,585,500원.</li>
+  <li><b>간이과세 서비스업, 1년 매출 6,000만원</b>: 6,000만 × 30% × 10% = 180만원. 매입 1,100만원의 0.5% 55,000원과 카드 매출 3,000만원의 1.3% 390,000원을 빼면 1,355,000원.</li>
+  <li><b>간이과세 음식점, 1년 매출 8,000만원·매입 3,300만원·카드 6,000만원</b>: 120만원 − 165,000원 − 780,000원 = 255,000원.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<h3>부가세 신고는 언제 하나요?</h3>
+<p>일반과세자는 1년을 상·하반기 두 과세기간으로 나눠, 각 기간이 끝난 뒤 25일 안에 확정신고합니다(법 제49조). 하반기(7~12월)분은 다음 해 1월 25일, 상반기분은 7월 25일까지입니다. 간이과세자는 1년치를 다음 해 1월 25일까지 신고합니다. 개인 일반과세자는 중간(4월·10월)에 세무서가 고지하는 예정고지세액을 낼 수 있고, 그 금액은 확정신고 때 빼고 계산합니다.</p>
+<h3>이 계산기 결과와 홈택스 신고 금액이 다른 이유는요?</h3>
+<p>전자신고세액공제, 전자세금계산서 발급세액공제, 의제매입세액공제(음식점 농산물 매입), 예정고지세액, 가산세 같은 항목은 넣지 않았습니다. 매입세액 중 접대비·비영업용 승용차 관련분처럼 공제가 안 되는 매입도 직접 빼고 넣어야 합니다. 이 결과는 미리 가늠하는 용도이고, 실제 신고는 홈택스 금액을 따르세요.</p>
+<h3>간이과세자도 카드 매출 1.3% 공제를 받나요?</h3>
+<p>소매·음식점처럼 주로 소비자를 상대하는 업종의 개인사업자는 간이과세자여도 받습니다. 다만 매입 0.5% 공제와 합쳐 납부세액을 넘는 부분은 없어집니다.</p>
+<h3>간이과세자는 매출이 얼마를 넘으면 일반과세자가 되나요?</h3>
+<p>1년 매출(공급대가)이 1억 400만원 이상이 되면 그다음 해 7월 1일부터 일반과세자로 바뀝니다. 계산기 3번에서 매출이 이 금액 이상이면 경고를 띄웁니다.</p>
+
+<div class="src">
+  <b>적용 기준</b>: 부가가치세법(2026-01-02 시행) 제30조 세율 10%, 제46조 카드 매출세액공제, 제49조 확정신고, 제61·63·69조 간이과세 / 시행령(2026-04-01 시행) 제88조③ 10억원, 제109조① 1억 400만원, 제111조② 업종별 부가가치율. 끝수 처리는 원 미만 버림·역산 반올림(가정)<br>
+  <b>출처</b>: <a href="https://www.law.go.kr/법령/부가가치세법" rel="nofollow">국가법령정보센터 부가가치세법</a> · <a href="https://www.law.go.kr/법령/부가가치세법시행령" rel="nofollow">부가가치세법 시행령</a> · <a href="https://www.nocutnews.co.kr/news/6616743" rel="nofollow">노컷뉴스 2026-12-03: 카드 매출 세액공제 우대 2027년 말까지 연장 의결</a><br>
+  <b>최종 확인일</b>: 2026-12-06 (세율·공제율은 매년 12월과 1월에 다시 확인합니다)
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/percent-calc/">마진·할인율 계산 → 퍼센트 계산기</a>
+<a class="next" href="/date-calc/">신고 기한까지 며칠? → 날짜·D-day·영업일 계산기</a>
+<a class="next" href="/alba-calc/">직원 월급 계산 → 주휴수당·알바 월급 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<footer>
+  이 계산기는 참고용입니다. 실제 납부세액은 공제 가능 매입 여부, 예정고지세액, 각종 세액공제와 가산세에 따라 다를 수 있습니다. 신고 전 홈택스나 세무 전문가에게 확인하세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/vat-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="vat.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+var num = function (id) { return Math.max(0, Math.floor(+$(id).value || 0)); };
+var row = function (k, v, big) { return '<tr' + (big ? ' class="big"' : '') + '><td>' + k + '</td><td>' + v + '</td></tr>'; };
+VAT.RATES.forEach(function (r, i) { var o = document.createElement('option'); o.value = r[1]; o.textContent = r[0] + ' (' + r[1] + '%)'; if (i === 5) o.selected = true; $('sr').appendChild(o); });
+function render() {
+  var a = num('amt'), r = $('mode').value === 'total' ? vatFromTotal(a) : vatFromSupply(a);
+  $('r1').innerHTML = row('공급가액', won(r.supply)) + row('부가세 (10%)', won(r.tax), true) + row('합계', won(r.total));
+  var g = generalVat(num('gs'), num('gb'), num('gc'), $('ge').checked);
+  $('r2').innerHTML = row('매출세액', won(g.out)) + row('− 매입세액', won(g.inp)) + row('− 카드 매출세액공제 (1.3%)', won(g.credit)) +
+    row(g.pay < 0 ? '예상 환급세액' : '예상 납부세액', won(Math.abs(g.pay)), true);
+  var s = simpleVat(num('ss'), +$('sr').value, num('sb'), num('sc'));
+  $('r3').innerHTML = row('매출 × 부가가치율 × 10%', won(s.base)) + row('− 매입 0.5% 공제', won(s.buyCredit)) + row('− 카드 매출 1.3% 공제', won(s.card)) +
+    row('예상 납부세액', s.exempt ? '0원 (납부 면제)' : won(s.pay), true);
+  $('w3').textContent = s.overLimit ? '1년 매출이 1억 400만원 이상이면 다음 해 7월 1일부터 일반과세자로 바뀝니다(부동산임대업·과세유흥장소는 4,800만원).' :
+    s.exempt ? '1년 매출 4,800만원 미만은 납부의무가 면제됩니다. 신고는 해야 합니다.' : (s.buyCredit + s.card > s.base ? '공제가 납부세액보다 커서 넘는 부분은 없어집니다(환급 없음).' : '');
+}
+['amt', 'mode', 'gs', 'gb', 'gc', 'ge', 'ss', 'sr', 'sb', 'sc'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
